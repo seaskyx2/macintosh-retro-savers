@@ -1,8 +1,13 @@
-# Macintosh Retro Savers (macOS 原生复古屏保套件)
+# Macintosh Retro & Atelier Savers（macOS 原生屏保美学合集 · 共 10 款）
 
-致敬 macOS Sequoia 内置 **Macintosh** 屏保与 1984 初代 Macintosh 1-bit 像素美学的 4 款原生 macOS 屏保合集。纯 Swift + CoreGraphics 编写，极低 CPU/内存占用，支持 **Apple Silicon (M 系列) 与 Intel Mac 通用二进制**，并自带系统设置「选项…」配色面板与 GitHub Actions 自动编译流水线。
+致敬 1984 初代 Macintosh 1-bit 像素美学与 macOS 历史上极具代表性的经典屏保设计，收录 **10 款**纯原生 Swift + CoreGraphics 零依赖屏保作品。全系列采用低功耗渲染引擎，原生支持 **Apple Silicon (M 系列) 与 Intel Mac 通用二进制（Universal Binary）**，每款均内置「**系统设置 → 屏幕保护程序 → 选项…**」主题配色与细节面板，并通过 GitHub Releases 提供免编译一键安装。
 
-## 包含 4 款屏保
+---
+
+## 全部 10 款作品一览
+
+### 复古像素系列（4 款）
+致敬 macOS Sequoia 内置「Macintosh」屏保与 1984 System 1 1-bit 像素美学，均支持在「选项…」中切换 7 套配色（`Spectrum 自动轮播`、`Classic Platinum`、`Sequoia Cobalt`、`Bondi Tangerine`、`Macintosh Mint`、`Phosphor Green CRT`、`Amber Terminal CRT`、`Midnight Dark`）。
 
 | 屏保文件 | 风格说明 | 特色功能 |
 | :--- | :--- | :--- |
@@ -11,51 +16,60 @@
 | **`HelloPixelScript.saver`** | 复古 `hello.` 像素打字机与格言 | 经典 `HELLO.` / `THINK DIFFERENT.` 像素字逐字显现 + 闪烁块状光标 + 经典六色彩条 |
 | **`MacintoshCRTClock.saver`** | 复古 CRT 像素闹钟仪表 | Classic Alarm Clock 窗口化大号像素时钟、可选秒数、CRT 扫描线与磷光辉光 + 漂浮复古微图标 |
 
-所有 4 款屏保均支持在 **系统设置 → 屏幕保护程序 → 选项…** 中切换 7 套配色（`Spectrum 自动轮播`、`Classic Platinum`、`Sequoia Cobalt`、`Bondi Tangerine`、`Macintosh Mint`、`Phosphor Green CRT`、`Amber Terminal CRT`、`Midnight Dark`）。
+### 经典美学系列（6 款）
+以 60fps 物理动效与现代工业设计语言重制 6 款经典桌面屏保，均支持在「选项…」中自由切换材质主题与显示细节。
+
+| 屏保文件 | 致敬经典 | 设计亮点 |
+| :--- | :--- | :--- |
+| **`ChronoFlip.saver`** | Fliqlo 翻页时钟 | 3D 透视机械翻页物理、动态高光与投射阴影、金属转轴铆钉、可选秒数卡片及 5 套工业材质配色 |
+| **`LuminTypo.saver`** | Padbury Clock | 昼夜色温自适应呼吸环境光晕、60fps 正弦呼吸冒号、底部极细秒级光带进度条与防烧屏亚像素微漂移 |
+| **`BraunHorology.saver`** | Clock.saver / Braun 腕表 | 包豪斯精密 60 分度表盘、60fps 高频机械扫秒（标志性亮黄/国际橙秒针）、3 点位日历窗与 4 套制表材质 |
+| **`PoeticMatrix.saver`** | Word Clock | 中/英双语雅致文字矩阵（支持「现在时刻·傍晚·八点四十五分」墨玉暖金与宣纸青黛主题）+ 四角分钟微光点 |
+| **`MacintoshAtelier.saver`** | macOS Sequoia Macintosh | 1984 Susan Kare 风格 1-bit 像素图标画廊 + System 1 菜单栏时钟 + Finder 窗口与 `hello.` 打字机，支持 CRT 扫描线 |
+| **`SilkAurora.saver`** | Flurry / Drift | 16 层多谐波流体极光丝绸光带（`.plusLighter` 混合光学层次）、4 套高定色板 + 可选玻璃态时钟水印 |
+
+---
 
 ## 安装方式
 
 ### 方式一：一条命令免编译一键安装（推荐）
-无需安装 Xcode，直接从 GitHub Releases 下载预编译好的 Universal Binary `.saver`、自动校验 SHA256 并完成安装与去隔离标记：
+无需安装 Xcode，脚本会自动从 GitHub Releases 下载预编译好的 Universal Binary `.saver`、校验 `SHA256SUMS.txt`、原子安装并自动移除隔离标记：
 
-- **安装全部 10 款屏保（Retro 4 款 + Atelier 6 款）**：
+- **安装全部 10 款屏保**：
   ```bash
   curl -fsSL --proto '=https' --tlsv1.2 https://raw.githubusercontent.com/seaskyx2/macintosh-retro-savers/main/quick-install.sh | bash
   ```
-- **仅安装 Retro 4 款** 或 **仅安装 Atelier 6 款**：
+- **按系列单独安装**（仅复古像素 4 款，或仅经典美学 6 款）：
   ```bash
   curl -fsSL --proto '=https' --tlsv1.2 https://raw.githubusercontent.com/seaskyx2/macintosh-retro-savers/main/quick-install.sh | bash -s -- retro
   curl -fsSL --proto '=https' --tlsv1.2 https://raw.githubusercontent.com/seaskyx2/macintosh-retro-savers/main/quick-install.sh | bash -s -- atelier
   ```
-- 如需锁定特定版本（或先下载脚本审阅后再运行），可指定 `VERSION=v1.0.0`。
+- 如需锁定特定发布版本（或先下载脚本审阅后再运行），可指定环境变量 `VERSION=v1.0.0`。
 
 安装完成后打开 **系统设置 → 屏幕保护程序 → 其他** 即可选择启用。
 
-### 方式二：通过 GitHub Releases / Actions 手动下载编好的 `.saver`
-1. 打开本仓库的 **Releases** 页面（或 **Actions** 页面最新一次成功的构建记录）。
-2. 下载对应压缩包（如 `MacintoshRetroSavers-All-macOS-Universal.zip` 或 `AtelierSavers-All-6-macOS-Universal.zip`）。
-3. 解压后将 `.saver` 文件复制到 `~/Library/Screen Savers/`，并在终端移除本套件的下载隔离标记（因为是 ad-hoc 签名）：
+### 方式二：通过 GitHub Releases 手动下载
+1. 打开本仓库的 **Releases** 页面下载预编译压缩包：
+   - 复古像素系列（4 款）：`MacintoshRetroSavers-All-macOS-Universal.zip`
+   - 经典美学系列（6 款）：`AtelierSavers-All-6-macOS-Universal.zip`
+2. 解压后将 `.saver` 文件复制到 `~/Library/Screen Savers/`，并在终端移除本合集的下载隔离标记（因采用 ad-hoc 签名）：
    ```bash
-   xattr -dr com.apple.quarantine ~/Library/Screen\ Savers/{MacintoshIcons,ClassicDesktop1984,HelloPixelScript,MacintoshCRTClock}.saver 2>/dev/null || true
+   xattr -dr com.apple.quarantine ~/Library/Screen\ Savers/{MacintoshIcons,ClassicDesktop1984,HelloPixelScript,MacintoshCRTClock,ChronoFlip,LuminTypo,BraunHorology,PoeticMatrix,MacintoshAtelier,SilkAurora}.saver 2>/dev/null || true
    killall legacyScreenSaver 2>/dev/null || true
    ```
-4. 打开 **系统设置 → 屏幕保护程序 → 其他** 即可选择启用。
+3. 打开 **系统设置 → 屏幕保护程序 → 其他** 即可选择启用。
 
-### 方式三：在 Mac 上一键本地编译并安装（无需打开 Xcode）
-只需安装过 Xcode Command Line Tools（`xcode-select --install`）：
+### 方式三：本地源码一键编译安装
+只需安装过 Xcode Command Line Tools（`xcode-select --install`），在仓库根目录执行即可一次编译并安装全部 10 款屏保（Universal Binary：arm64 + x86_64）：
 ```bash
-./install.sh
+./install.sh && ./atelier-macos-savers/install.sh
 ```
-脚本会自动把 4 款屏保编译为 Universal Binary（arm64 + x86_64），安装到 `~/Library/Screen Savers/` 并刷新 `legacyScreenSaver` 进程。
+
+---
 
 ## 在线预览
 
-打开 `preview/index.html` 可直接在浏览器中实时预览全部 4 款屏保的像素动画与配色切换效果。
+直接用浏览器打开以下本地 HTML 文件，无需编译即可实时预览全部 10 款屏保的动画与配色效果：
 
-## 扩展套件：Atelier macOS Savers
-
-本仓库的 [`atelier-macos-savers/`](atelier-macos-savers/) 子目录还收录了另外 6 款原生 macOS 屏保（`BraunHorology`、`ChronoFlip`、`LuminTypo`、`MacintoshAtelier`、`PoeticMatrix`、`SilkAurora`）。
-
-- 详细说明与本地安装方式请见：[atelier-macos-savers/README.md](atelier-macos-savers/README.md)
-- 浏览器在线预览请见：[atelier-macos-savers/preview/index.html](atelier-macos-savers/preview/index.html)
-- GitHub Actions 会在每次构建时同步自动编译并上传产物 `atelier-macos-savers-universal`（位于 **Actions → Artifacts**）。
+- **复古像素系列（4 款）**：[preview/index.html](preview/index.html)
+- **经典美学系列（6 款）**：[atelier-macos-savers/preview/index.html](atelier-macos-savers/preview/index.html)

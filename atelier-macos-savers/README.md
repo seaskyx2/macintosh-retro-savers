@@ -13,19 +13,26 @@
 | **`MacintoshAtelier.saver`** | macOS Sequoia Macintosh | 融合 1984 Susan Kare 风格超大 1-bit 像素图标画廊 + 经典 System 1 菜单栏实时时钟 + 横条纹 Finder 窗口与 `hello.` 打字机动画，支持 CRT 扫描线 |
 | **`SilkAurora.saver`** | Flurry / Drift | 16 层多谐波流体极光丝绸光带（`.plusLighter` 混合光学层次），4 套高定色板（北欧极光/京都暮霞/液态钴蓝/水墨银丝）+ 可选玻璃态时钟水印 |
 
-## 快速安装
+## 安装与卸载
 
-### 方式一：Mac 本地一键编译安装（无需打开 Xcode）
-只需确保安装了命令行工具（`xcode-select --install`）：
+### 方式一：免编译一键安装（推荐）
+无需本地编译，请返回主仓库 [README.md](../README.md) 使用一条命令从 GitHub Releases 直接下载安装（支持同时安装全部 10 款，或通过 `atelier` 参数单独安装本系列 6 款）。
+
+### 方式二：Mac 本地一键编译安装（无需打开 Xcode）
+只需确保安装了命令行工具（`xcode-select --install`），在本目录执行：
 ```bash
 ./install.sh
 ```
 运行完成后，打开 **系统设置 → 屏幕保护程序 → 其他** 即可选用全部 6 款屏保，点击「选项…」可切换主题与开关细节。
 
-### 方式二：上传 GitHub 后由 Actions 云端自动编译
-1. 上传本仓库到你的 GitHub（详见 [GITHUB_UPLOAD_GUIDE.md](GITHUB_UPLOAD_GUIDE.md)）。
-2. 打开仓库 **Actions** 页面 → 点开最新一次 `Build Atelier macOS Screensavers` → 下载底部的 `atelier-macos-savers-universal`。
-3. 解压后将 `.saver` 拖入 `~/Library/Screen Savers/`，并执行一次去隔离命令（因采用 ad-hoc 本地签名）：
+如需卸载本系列 6 款屏保，可在本目录执行：
+```bash
+./uninstall.sh
+```
+
+### 方式三：从 GitHub Releases 手动下载
+1. 前往主仓库 **Releases** 页面下载 `AtelierSavers-All-6-macOS-Universal.zip`。
+2. 解压后将 `.saver` 拖入 `~/Library/Screen Savers/`，并执行一次去隔离命令（因采用 ad-hoc 本地签名）：
    ```bash
    xattr -dr com.apple.quarantine ~/Library/Screen\ Savers/{ChronoFlip,LuminTypo,BraunHorology,PoeticMatrix,MacintoshAtelier,SilkAurora}.saver 2>/dev/null || true
    killall legacyScreenSaver 2>/dev/null || true
