@@ -16,6 +16,11 @@
 | **`HelloPixelScript.saver`** | 复古 `hello.` 像素打字机与格言 | 经典 `HELLO.` / `THINK DIFFERENT.` 像素字逐字显现 + 闪烁块状光标 + 经典六色彩条 |
 | **`MacintoshCRTClock.saver`** | 复古 CRT 像素闹钟仪表 | Classic Alarm Clock 窗口化大号像素时钟、可选秒数、CRT 扫描线与磷光辉光 + 漂浮复古微图标 |
 
+| | |
+| :---: | :---: |
+| ![Macintosh Icons](assets/previews/macintosh-icons.png)<br>**Macintosh Icons**（超大 1-bit 图标画廊） | ![Classic Desktop 1984](assets/previews/classic-desktop-1984.png)<br>**Classic Desktop 1984**（System 1 桌面剧场） |
+| ![Hello Pixel Script](assets/previews/hello-pixel-script.png)<br>**Hello Pixel Script**（`HELLO.` 打字机与彩虹条） | ![Macintosh CRT Clock](assets/previews/macintosh-crt-clock.png)<br>**Macintosh CRT Clock**（磷光绿 CRT 闹钟） |
+
 ### 经典美学系列（6 款）
 以 60fps 物理动效与现代工业设计语言重制 6 款经典桌面屏保，均支持在「选项…」中自由切换材质主题与显示细节。
 
@@ -27,6 +32,12 @@
 | **`PoeticMatrix.saver`** | Word Clock | 中/英双语雅致文字矩阵（支持「现在时刻·傍晚·八点四十五分」墨玉暖金与宣纸青黛主题）+ 四角分钟微光点 |
 | **`MacintoshAtelier.saver`** | macOS Sequoia Macintosh | 1984 Susan Kare 风格 1-bit 像素图标画廊 + System 1 菜单栏时钟 + Finder 窗口与 `hello.` 打字机，支持 CRT 扫描线 |
 | **`SilkAurora.saver`** | Flurry / Drift | 16 层多谐波流体极光丝绸光带（`.plusLighter` 混合光学层次）、4 套高定色板 + 可选玻璃态时钟水印 |
+
+| | |
+| :---: | :---: |
+| ![ChronoFlip](assets/previews/chrono-flip.png)<br>**ChronoFlip**（3D 透视机械翻页时钟） | ![LuminTypo](assets/previews/lumin-typo.png)<br>**LuminTypo**（昼夜呼吸光晕极简时钟） |
+| ![BraunHorology](assets/previews/braun-horology.png)<br>**BraunHorology**（包豪斯精密机械表盘） | ![PoeticMatrix](assets/previews/poetic-matrix.png)<br>**PoeticMatrix**（中文墨玉暖金文字矩阵） |
+| ![MacintoshAtelier](assets/previews/macintosh-atelier.png)<br>**MacintoshAtelier**（1984 菜单栏 + 像素画廊） | ![SilkAurora](assets/previews/silk-aurora.png)<br>**SilkAurora**（16 层流体极光丝绸） |
 
 ---
 

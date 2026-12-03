@@ -13,6 +13,12 @@
 | **`MacintoshAtelier.saver`** | macOS Sequoia Macintosh | 融合 1984 Susan Kare 风格超大 1-bit 像素图标画廊 + 经典 System 1 菜单栏实时时钟 + 横条纹 Finder 窗口与 `hello.` 打字机动画，支持 CRT 扫描线 |
 | **`SilkAurora.saver`** | Flurry / Drift | 16 层多谐波流体极光丝绸光带（`.plusLighter` 混合光学层次），4 套高定色板（北欧极光/京都暮霞/液态钴蓝/水墨银丝）+ 可选玻璃态时钟水印 |
 
+| | |
+| :---: | :---: |
+| ![ChronoFlip](../assets/previews/chrono-flip.png)<br>**ChronoFlip**（3D 透视机械翻页时钟） | ![LuminTypo](../assets/previews/lumin-typo.png)<br>**LuminTypo**（昼夜呼吸光晕极简时钟） |
+| ![BraunHorology](../assets/previews/braun-horology.png)<br>**BraunHorology**（包豪斯精密机械表盘） | ![PoeticMatrix](../assets/previews/poetic-matrix.png)<br>**PoeticMatrix**（中文墨玉暖金文字矩阵） |
+| ![MacintoshAtelier](../assets/previews/macintosh-atelier.png)<br>**MacintoshAtelier**（1984 菜单栏 + 像素画廊） | ![SilkAurora](../assets/previews/silk-aurora.png)<br>**SilkAurora**（16 层流体极光丝绸） |
+
 ## 安装与卸载
 
 ### 方式一：免编译一键安装（推荐）
