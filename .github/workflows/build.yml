@@ -41,3 +41,37 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: dist/*.zip
+
+  build-atelier-savers:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build all 6 Atelier Universal .saver bundles
+        working-directory: atelier-macos-savers
+        run: |
+          chmod +x build.sh
+          ./build.sh
+
+      - name: Package Atelier .saver bundles
+        working-directory: atelier-macos-savers
+        run: |
+          mkdir -p dist
+          for saver in build/*.saver; do
+            name="$(basename "$saver" .saver)"
+            (cd build && ditto -c -k --sequesterRsrc --keepParent "${name}.saver" "../dist/${name}.saver.zip")
+          done
+          (cd build && ditto -c -k --sequesterRsrc . "../dist/AtelierSavers-All-6-macOS-Universal.zip")
+
+      - name: Upload Atelier build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: atelier-macos-savers-universal
+          path: atelier-macos-savers/dist/*.zip
+
+      - name: Publish Atelier GitHub Release on tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: atelier-macos-savers/dist/*.zip

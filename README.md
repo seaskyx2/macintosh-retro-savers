@@ -35,3 +35,11 @@
 ## 在线预览
 
 打开 `preview/index.html` 可直接在浏览器中实时预览全部 4 款屏保的像素动画与配色切换效果。
+
+## 扩展套件：Atelier macOS Savers
+
+本仓库的 [`atelier-macos-savers/`](atelier-macos-savers/) 子目录还收录了另外 6 款原生 macOS 屏保（`BraunHorology`、`ChronoFlip`、`LuminTypo`、`MacintoshAtelier`、`PoeticMatrix`、`SilkAurora`）。
+
+- 详细说明与本地安装方式请见：[atelier-macos-savers/README.md](atelier-macos-savers/README.md)
+- 浏览器在线预览请见：[atelier-macos-savers/preview/index.html](atelier-macos-savers/preview/index.html)
+- GitHub Actions 会在每次构建时同步自动编译并上传产物 `atelier-macos-savers-universal`（位于 **Actions → Artifacts**）。

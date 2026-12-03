@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atelier macOS Savers — 6 款经典重制屏保实时预览馆</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #090a0d; color: #eef0f4;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", sans-serif;
+    display: flex; flex-direction: column; min-height: 100vh;
+  }
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 14px 20px; background: rgba(18,20,26,.92);
+    border-bottom: 1px solid #232733; backdrop-filter: blur(12px);
+  }
+  .title-wrap h1 { font-size: 15px; font-weight: 700; letter-spacing: .4px; }
+  .title-wrap p { font-size: 12px; color: #8c93a6; margin-top: 2px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  button, select {
+    background: #1b1e28; color: #dce0ea; border: 1px solid #2d3242;
+    padding: 7px 11px; border-radius: 8px; font-size: 12.5px; cursor: pointer;
+    transition: all .15s ease;
+  }
+  button:hover, select:hover { background: #262b3a; border-color: #414961; }
+  button.active { background: #2554e8; border-color: #5d84ff; color: #fff; font-weight: 600; }
+  main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; gap: 12px; }
+  .frame {
+    width: min(1060px, 96vw); aspect-ratio: 16 / 10;
+    border-radius: 18px; overflow: hidden;
+    border: 10px solid #1d2028; box-shadow: 0 28px 70px rgba(0,0,0,.72);
+    background: #000; position: relative;
+  }
+  canvas { width: 100%; height: 100%; display: block; }
+  .caption {
+    width: min(1060px, 96vw); display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 8px; font-size: 12.5px; color: #9aa2b6;
+  }
+  .caption strong { color: #f2f4f8; }
+</style>
+</head>
+<body>
+<header>
+  <div class="title-wrap">
+    <h1>ATELIER MACOS SAVERS</h1>
+    <p>6 款殿堂级经典重制原生屏保 · 实时交互预览</p>
+  </div>
+  <div class="tabs">
+    <button class="active" data-mode="flip">1. ChronoFlip</button>
+    <button data-mode="typo">2. LuminTypo</button>
+    <button data-mode="braun">3. BraunHorology</button>
+    <button data-mode="matrix">4. PoeticMatrix</button>
+    <button data-mode="mac">5. Macintosh 1984</button>
+    <button data-mode="aurora">6. SilkAurora</button>
+    <select id="themeSel"></select>
+    <button id="fsBtn">全屏</button>
+  </div>
+</header>
+<main>
+  <div class="frame" id="frame"><canvas id="c" width="1120" height="700"></canvas></div>
+  <div class="caption">
+    <div id="desc"></div>
+    <div>支持 macOS 13+ (Apple Silicon & Intel 通用二进制)</div>
+  </div>
+</main>
+
+<script>
+const META = {
+  flip: {
+    desc: '<strong>ChronoFlip</strong>（超越 Fliqlo）— 3D 机械翻页物理高光与阴影、工业铆钉转轴、独立秒卡与 5 套大师材质配色',
+    themes: [['obsidian','Obsidian Matte 曜石黑'],['ivory','Braun Ivory 象牙白'],['leica','Leica Titanium 徕卡钛灰'],['cobalt','Midnight Cobalt 午夜蓝']]
+  },
+  typo: {
+    desc: '<strong>LuminTypo</strong>（超越 Padbury Clock）— 昼夜色温自适应呼吸光晕、60fps 正弦呼吸冒号与极细秒级进度光带',
+    themes: [['circadian','Circadian 昼夜自适应'],['obsidian','Pure Noir 黑曜石'],['paper','Swiss Gallery 瑞士白'],['amber','Warm Tungsten 暖钨丝']]
+  },
+  braun: {
+    desc: '<strong>BraunHorology</strong>（超越 Clock.saver）— 包豪斯精密 60 分度表盘、60fps 高频机械扫秒、3 点位立体日历窗',
+    themes: [['titanium','Titanium Black 钛黑'],['white','Braun White 博朗瓷白'],['navy','Nomos Navy 午夜蓝'],['cream','Bauhaus Cream 暖米']]
+  },
+  matrix: {
+    desc: '<strong>PoeticMatrix</strong>（超越 Word Clock）— 中/英双语雅致文字时刻矩阵、背光辉光与四角精确分钟微光点',
+    themes: [['zh_ink','中文 · 墨玉暖金'],['zh_porcelain','中文 · 宣纸青黛'],['en_obsidian','English · Obsidian'],['en_emerald','English · Emerald']]
+  },
+  mac: {
+    desc: '<strong>Macintosh 1984 Atelier</strong>（超越 Sequoia Macintosh）— 1-bit 像素图标画廊 + 1984 菜单栏实时时钟 + 横条纹窗口与 CRT 扫描线',
+    themes: [['spectrum','Spectrum 彩虹流转'],['platinum','Classic Platinum 1984'],['cobalt','Sequoia Cobalt 钴蓝'],['green_crt','Phosphor Green CRT']]
+  },
+  aurora: {
+    desc: '<strong>SilkAurora</strong>（超越 Flurry / Drift）— 16 层多谐波液态极光丝绸光带 + 玻璃态极简时钟水印',
+    themes: [['aurora','Nordic Aurora 北欧极光'],['kyoto','Kyoto Sunset 京都暮霞'],['cobalt','Liquid Cobalt 液态钴蓝'],['mono','Monochrome Silk 水墨银丝']]
+  }
+};
+
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const themeSel = document.getElementById('themeSel');
+const descEl = document.getElementById('desc');
+
+let mode = 'flip';
+let theme = 'obsidian';
+let t = 0;
+
+function syncUI() {
+  descEl.innerHTML = META[mode].desc;
+  themeSel.innerHTML = META[mode].themes.map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
+  theme = META[mode].themes[0][0];
+}
+syncUI();
+
+document.querySelectorAll('button[data-mode]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('button[data-mode]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    mode = btn.dataset.mode;
+    syncUI();
+  });
+});
+themeSel.addEventListener('change', e => theme = e.target.value);
+document.getElementById('fsBtn').addEventListener('click', () => {
+  const f = document.getElementById('frame');
+  if (document.fullscreenElement) document.exitFullscreen(); else f.requestFullscreen();
+});
+
+// Helper rounded rect
+function rrect(x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, r);
+}
+
+// Flip state
+let lastSec = -1, flipProg = 1;
+const MAC_SPRITES = [
+  ['HAPPY MAC', ['..############..','.#............#.','.#.##########.#.','.#.#........#.#.','.#.#..#..#..#.#.','.#.#........#.#.','.#.#..#..#..#.#.','.#.#...##...#.#.','.#.#........#.#.','.#.##########.#.','.#............#.','.#..###...##..#.','.#............#.','..############..','...#........#...','..############..']],
+  ['FLOPPY DISK', ['.#############..','.#..#######..##.','.#..#....##...#.','.#..#....##...#.','.#..#....##...#.','.#..#######...#.','.#............#.','.#.##########.#.','.#.#........#.#.','.#.#.######.#.#.','.#.#........#.#.','.#.#.######.#.#.','.#.#........#.#.','.#.#........#.#.','.#.##########.#.','.##############.']],
+  ['COMMAND', ['..####....####..','.#....#..#....#.','.#....#..#....#.','.#....#..#....#.','..#####..#####..','......#..#......','......#..#......','......#..#......','......#..#......','......#..#......','......#..#......','..#####..#####..','.#....#..#....#.','.#....#..#....#.','.#....#..#....#.','..####....####..']]
+];
+
+const ZH_GRID = [
+  ['现','在','时','刻','清','晨','上','午','中','午'],
+  ['下','午','傍','晚','深','夜','凌','晨','正','好'],
+  ['十','一','二','三','四','五','六','七','八','九'],
+  ['十','二','点','整','过','差','一','刻','半','分'],
+  ['零','五','十','二','十','三','十','四','十','五'],
+  ['十','五','分','钟','光','阴','如','水','静','候'],
+  ['岁','月','流','转','此','刻','当','下','星','辰'],
+  ['春','风','秋','月','山','河','远','阔','安','然']
+];
+const EN_GRID = [
+  ['I','T','L','I','S','A','S','T','I','M','E'],
+  ['A','C','Q','U','A','R','T','E','R','D','C'],
+  ['T','W','E','N','T','Y','F','I','V','E','X'],
+  ['H','A','L','F','B','T','E','N','F','T','O'],
+  ['P','A','S','T','E','R','U','N','I','N','E'],
+  ['O','N','E','S','I','X','T','H','R','E','E'],
+  ['F','O','U','R','F','I','V','E','T','W','O'],
+  ['E','I','G','H','T','E','L','E','V','E','N'],
+  ['S','E','V','E','N','T','W','E','L','V','E'],
+  ['T','E','N','S','E','O','C','L','O','C','K']
+];
+
+function drawFlip(W, H, now) {
+  const ths = {
+    obsidian: { bg:'#0b0c0e', top:'#1a1c20', bot:'#141619', bd:'#2a2d34', fg:'#f4f5f7', h:'#07080a', m:'#757a85' },
+    ivory: { bg:'#eae7e0', top:'#faf8f4', bot:'#f0ede6', bd:'#d8d3c8', fg:'#1d1d1f', h:'#c9c3b8', m:'#78736a' },
+    leica: { bg:'#141517', top:'#232529', bot:'#1c1e22', bd:'#34373d', fg:'#eceff4', h:'#0b0c0e', m:'#8a8f99' },
+    cobalt: { bg:'#091124', top:'#132245', bot:'#0e1a36', bd:'#23386b', fg:'#f0f5ff', h:'#050a17', m:'#6f88ba' }
+  };
+  const p = ths[theme] || ths.obsidian;
+  ctx.fillStyle = p.bg; ctx.fillRect(0, 0, W, H);
+  const s = now.getSeconds();
+  if (s !== lastSec) { lastSec = s; flipProg = 0; }
+  flipProg = Math.min(1, flipProg + 0.045);
+
+  const vals = [String(now.getHours()).padStart(2,'0'), String(now.getMinutes()).padStart(2,'0'), String(s).padStart(2,'0')];
+  const gap = 28, cw = 270, ch = 286;
+  const sx = (W - (cw * 3 + gap * 2)) / 2, sy = (H - ch) / 2 - 14;
+
+  vals.forEach((v, i) => {
+    const x = sx + i * (cw + gap), y = sy, mid = y + ch / 2;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 12;
+    rrect(x, y, cw, ch, 24); ctx.fillStyle = p.bot; ctx.fill();
+    ctx.restore();
+
+    // Top half
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, cw, ch/2); ctx.clip();
+    rrect(x, y, cw, ch, 24); ctx.fillStyle = p.top; ctx.fill();
+    ctx.fillStyle = p.fg; ctx.font = '700 184px -apple-system, SF Pro Display, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(v, x + cw/2, y + ch/2 + 6);
+    ctx.restore();
+
+    // Bottom half
+    ctx.save(); ctx.beginPath(); ctx.rect(x, mid, cw, ch/2); ctx.clip();
+    rrect(x, y, cw, ch, 24); ctx.fillStyle = p.bot; ctx.fill();
+    ctx.fillStyle = p.fg; ctx.font = '700 184px -apple-system, SF Pro Display, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(v, x + cw/2, y + ch/2 + 6);
+    if (i === 2 && flipProg < 1) {
+      ctx.fillStyle = `rgba(255,255,255,${(1 - flipProg) * 0.14})`;
+      ctx.fillRect(x, mid, cw, ch/2);
+    }
+    ctx.restore();
+
+    rrect(x, y, cw, ch, 24); ctx.strokeStyle = p.bd; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = p.h; ctx.fillRect(x, mid - 2, cw, 4);
+    ctx.fillStyle = p.bd;
+    rrect(x + 6, mid - 11, 7, 22, 3); ctx.fill();
+    rrect(x + cw - 13, mid - 11, 7, 22, 3); ctx.fill();
+  });
+
+  ctx.fillStyle = p.m; ctx.font = '500 16px -apple-system, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(now.toDateString().toUpperCase(), W/2, sy + ch + 46);
+}
+
+function drawTypo(W, H, now) {
+  const ths = {
+    circadian: ['#080e1a','#1c4570','#f2f7ff','#66b2ff'],
+    obsidian: ['#050507','#181a22','#f5f5f7','#7b8394'],
+    paper: ['#f5f4f0','#e8e4da','#161618','#d9532f'],
+    amber: ['#0b0805','#3b230b','#ffd9a6','#f59e0b']
+  };
+  const [bg, glow, fg, acc] = ths[theme] || ths.circadian;
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  const g = ctx.createRadialGradient(W/2 + Math.sin(t*.3)*60, H/2 + Math.cos(t*.25)*40, 10, W/2, H/2, 520);
+  g.addColorStop(0, glow); g.addColorStop(1, 'transparent');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  const secF = now.getSeconds() + now.getMilliseconds()/1000;
+  const hh = String(now.getHours()).padStart(2,'0');
+  const mm = String(now.getMinutes()).padStart(2,'0');
+  const cAlpha = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(secF * Math.PI * 2));
+
+  ctx.font = '200 220px -apple-system, SF Pro Display, sans-serif';
+  ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+  ctx.fillStyle = fg;
+  ctx.fillText(hh, W/2 - 175, H/2 - 12);
+  ctx.fillText(mm, W/2 + 175, H/2 - 12);
+  ctx.globalAlpha = cAlpha; ctx.fillText(':', W/2, H/2 - 24); ctx.globalAlpha = 1;
+
+  const bw = 540, bx = W/2 - bw/2, by = H/2 + 118;
+  ctx.fillStyle = fg; ctx.globalAlpha = 0.14; rrect(bx, by, bw, 3, 2); ctx.fill();
+  ctx.globalAlpha = 0.92; ctx.fillStyle = acc; rrect(bx, by, Math.max(4, bw * (secF/60)), 3, 2); ctx.fill();
+  ctx.globalAlpha = 0.55; ctx.fillStyle = fg; ctx.font = '300 18px -apple-system, sans-serif';
+  ctx.fillText(now.toDateString().toUpperCase(), W/2, by + 44); ctx.globalAlpha = 1;
+}
+
+function drawBraun(W, H, now) {
+  const ths = {
+    titanium: { bg:'#08090b', dial:'#14161a', bz:'#2e323b', maj:'#f0f2f5', min:'#5a606e', h:'#f5f6f8', s:'#ffd000', db:'#0c0d10' },
+    white: { bg:'#161719', dial:'#f6f4ee', bz:'#2a2b2e', maj:'#1a1a1c', min:'#8c8a84', h:'#141416', s:'#f2b705', db:'#e8e5dc' },
+    navy: { bg:'#070b14', dial:'#101c33', bz:'#283a5e', maj:'#e6ecf5', min:'#5b7199', h:'#f4f7fc', s:'#ff5a36', db:'#0a1224' },
+    cream: { bg:'#1c1915', dial:'#efe8d8', bz:'#403a31', maj:'#26221d', min:'#9c9283', h:'#211e1a', s:'#d9381e', db:'#e2d8c3' }
+  };
+  const p = ths[theme] || ths.titanium;
+  ctx.fillStyle = p.bg; ctx.fillRect(0, 0, W, H);
+  const cx = W/2, cy = H/2, R = 270;
+
+  ctx.save(); ctx.shadowColor='rgba(0,0,0,.55)'; ctx.shadowBlur=40; ctx.shadowOffsetY=14;
+  ctx.beginPath(); ctx.arc(cx, cy, R*1.045, 0, Math.PI*2); ctx.fillStyle = p.bz; ctx.fill(); ctx.restore();
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI*2); ctx.fillStyle = p.dial; ctx.fill();
+
+  for (let i = 0; i < 60; i++) {
+    const a = -Math.PI/2 + i * Math.PI*2/60;
+    const maj = i % 5 === 0;
+    ctx.strokeStyle = maj ? p.maj : p.min;
+    ctx.lineWidth = maj ? 5 : 2;
+    ctx.beginPath();
+    ctx.moveTo(cx + Math.cos(a)*R*(maj?.78:.85), cy + Math.sin(a)*R*(maj?.78:.85));
+    ctx.lineTo(cx + Math.cos(a)*R*.91, cy + Math.sin(a)*R*.91);
+    ctx.stroke();
+  }
+  ctx.fillStyle = p.maj; ctx.font = '500 32px -apple-system, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('12', cx, cy - R*.64); ctx.fillText('6', cx, cy + R*.64); ctx.fillText('9', cx - R*.64, cy);
+  ctx.fillStyle = p.min; ctx.font = '600 13px -apple-system, sans-serif';
+  ctx.fillText('ATELIER', cx, cy - R*.34);
+
+  // Date window at 3 o'clock
+  rrect(cx + R*.46, cy - 22, 56, 44, 6); ctx.fillStyle = p.db; ctx.fill();
+  ctx.strokeStyle = p.min; ctx.lineWidth = 1.2; ctx.stroke();
+  ctx.fillStyle = p.maj; ctx.font = '600 24px -apple-system, sans-serif'; ctx.fillText(String(now.getDate()), cx + R*.46 + 28, cy + 1);
+
+  const sec = now.getSeconds() + now.getMilliseconds()/1000;
+  const min = now.getMinutes() + sec/60;
+  const hr = (now.getHours()%12) + min/60;
+  function hand(a, len, tail, w, col) {
+    ctx.save(); ctx.shadowColor='rgba(0,0,0,.35)'; ctx.shadowBlur=8; ctx.shadowOffsetY=4;
+    ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx - Math.cos(a)*tail, cy - Math.sin(a)*tail);
+    ctx.lineTo(cx + Math.cos(a)*len, cy + Math.sin(a)*len);
+    ctx.stroke(); ctx.restore();
+  }
+  hand(-Math.PI/2 + hr/12*Math.PI*2, R*.52, R*.10, 10, p.h);
+  hand(-Math.PI/2 + min/60*Math.PI*2, R*.77, R*.12, 7, p.h);
+  hand(-Math.PI/2 + sec/60*Math.PI*2, R*.84, R*.21, 3.5, p.s);
+  ctx.beginPath(); ctx.arc(cx, cy, 11, 0, Math.PI*2); ctx.fillStyle = p.s; ctx.fill();
+  ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI*2); ctx.fillStyle = p.dial; ctx.fill();
+}
+
+function drawMatrix(W, H, now) {
+  const isZH = theme.startsWith('zh');
+  const ths = {
+    zh_ink: ['#0b0c10','#262933','#f6d38b','#d9a441'],
+    zh_porcelain: ['#f3efe7','#cfc9bd','#1d3557','#457b9d'],
+    en_obsidian: ['#0a0b0e','#282c36','#f8fafc','#94a3b8'],
+    en_emerald: ['#06120e','#1d382e','#a7f3d0','#34d399']
+  };
+  const [bg, dim, lit, glow] = ths[theme] || ths.zh_ink;
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  const grid = isZH ? ZH_GRID : EN_GRID;
+  const rows = grid.length, cols = grid[0].length;
+  const active = new Set();
+  const h = now.getHours(), m = now.getMinutes();
+  if (isZH) {
+    [0,1,2,3].forEach(c => active.add(`0,${c}`));
+    if (h < 5) [6,7].forEach(c => active.add(`1,${c}`));
+    else if (h < 8) [4,5].forEach(c => active.add(`0,${c}`));
+    else if (h < 11) [6,7].forEach(c => active.add(`0,${c}`));
+    else if (h < 13) [8,9].forEach(c => active.add(`0,${c}`));
+    else if (h < 17) [0,1].forEach(c => active.add(`1,${c}`));
+    else if (h < 20) [2,3].forEach(c => active.add(`1,${c}`));
+    else [4,5].forEach(c => active.add(`1,${c}`));
+    const h12 = h%12 === 0 ? 12 : h%12;
+    if (h12 <= 9) active.add(`2,${h12}`);
+    else if (h12 === 10) active.add('2,0');
+    else if (h12 === 11) { active.add('2,0'); active.add('2,1'); }
+    else { active.add('3,0'); active.add('3,1'); }
+    active.add('3,2');
+    const b = Math.floor(m/5)*5;
+    if (b === 0) active.add('3,3');
+    else if (b === 15) { active.add('3,6'); active.add('3,7'); }
+    else if (b === 30) active.add('3,8');
+    else { active.add('4,3'); active.add('4,4'); active.add('5,2'); }
+  } else {
+    active.add('0,0'); active.add('0,1'); active.add('0,3'); active.add('0,4');
+    active.add('9,5'); active.add('9,6'); active.add('9,7'); active.add('9,8'); active.add('9,9'); active.add('9,10');
+    active.add('7,0'); active.add('7,1'); active.add('7,2'); active.add('7,3'); active.add('7,4');
+  }
+  const board = 540, cw = board/cols, ch = board/rows, sx = (W-board)/2, sy = (H-board)/2;
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  for (let r=0; r<rows; r++) for (let c=0; c<cols; c++) {
+    const on = active.has(`${r},${c}`);
+    const cx = sx + c*cw + cw/2, cy = sy + r*ch + ch/2;
+    if (on) {
+      const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, 38);
+      g.addColorStop(0, glow + '44'); g.addColorStop(1, 'transparent');
+      ctx.fillStyle = g; ctx.fillRect(cx-38, cy-38, 76, 76);
+    }
+    ctx.fillStyle = on ? lit : dim;
+    ctx.font = `${on?600:300} ${isZH?30:28}px -apple-system, PingFang SC, sans-serif`;
+    ctx.fillText(grid[r][c], cx, cy);
+  }
+}
+
+function drawMac(W, H, now) {
+  const pals = {
+    spectrum: ['#1649c9','#f5f8ff',false],
+    platinum: ['#e8e7e1','#151517',false],
+    cobalt: ['#1649c9','#f5f8ff',false],
+    green_crt: ['#07130a','#4af572',true]
+  };
+  const spec = [['#1649c9','#f5f8ff',false],['#ea5b26','#fff6eb',false],['#148765','#edfcf6',false],['#07130a','#4af572',true]];
+  const idx = Math.floor(t / 4.5);
+  const [bg, fg, crt] = theme === 'spectrum' ? spec[idx % spec.length] : (pals[theme] || pals.cobalt);
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, 30);
+  ctx.fillStyle = fg; ctx.fillRect(0, 29, W, 2);
+  ctx.font = '700 14px Menlo, monospace'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+  ctx.fillText('   File   Edit   View   Special', 18, 15);
+  ctx.textAlign = 'right'; ctx.fillText(now.toTimeString().slice(0,8), W - 18, 15);
+
+  const [name, rows] = MAC_SPRITES[idx % MAC_SPRITES.length];
+  const px = 22, sw = 16*px, tx = (W-sw)/2, ty = (H-sw)/2 + Math.sin(t*2)*6;
+  rows.forEach((row, r) => [...row].forEach((ch, c) => {
+    if (ch === '#') {
+      ctx.fillStyle = fg; ctx.globalAlpha = 0.16; ctx.fillRect(tx+c*px+px, ty+r*px+px, px, px);
+      ctx.globalAlpha = 1; ctx.fillRect(tx+c*px, ty+r*px, px, px);
+    }
+  }));
+  ctx.textAlign='center'; ctx.font='700 22px Menlo, monospace'; ctx.fillStyle=fg; ctx.globalAlpha=.8;
+  ctx.fillText(name, W/2, ty + sw + 38); ctx.globalAlpha=1;
+  if (crt) { ctx.fillStyle='rgba(0,0,0,.24)'; for (let y=0;y<H;y+=4) ctx.fillRect(0,y,W,2); }
+}
+
+function drawAurora(W, H, now) {
+  const ths = {
+    aurora: ['#03080f', ['#00f5a0','#00d9f5','#7b61ff','#2af598']],
+    kyoto: ['#0b060a', ['#ff5e62','#ff9966','#c04888','#f6d365']],
+    cobalt: ['#040914', ['#1e6bff','#00d4ff','#5a3fff','#70e1f5']],
+    mono: ['#070709', ['#e2e8f0','#94a3b8','#cbd5e1','#64748b']]
+  };
+  const [bg, cols] = ths[theme] || ths.aurora;
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 16; i++) {
+    const col = cols[i % cols.length];
+    const phase = i * 0.42 + t * (0.45 + (i % 3) * 0.08);
+    const baseY = H * (0.34 + 0.30 * (i / 16));
+    ctx.beginPath();
+    for (let s = 0; s <= 56; s++) {
+      const u = s / 56, x = u * W;
+      const y = baseY + Math.sin(u*Math.PI*2.2 + phase)*105 + Math.cos(u*Math.PI*3.7 - phase*.72 + i*.3)*58;
+      if (s === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = col + '18'; ctx.lineWidth = 24; ctx.lineCap = 'round'; ctx.stroke();
+    ctx.strokeStyle = col + '55'; ctx.lineWidth = 2.5; ctx.stroke();
+  }
+  ctx.restore();
+  ctx.fillStyle = 'rgba(255,255,255,.72)'; ctx.font = '200 76px -apple-system, SF Pro Display, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(now.toTimeString().slice(0,5), W/2, H - 86);
+}
+
+function loop() {
+  t += 1/60;
+  const now = new Date();
+  const W = canvas.width, H = canvas.height;
+  if (mode === 'flip') drawFlip(W, H, now);
+  else if (mode === 'typo') drawTypo(W, H, now);
+  else if (mode === 'braun') drawBraun(W, H, now);
+  else if (mode === 'matrix') drawMatrix(W, H, now);
+  else if (mode === 'mac') drawMac(W, H, now);
+  else drawAurora(W, H, now);
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
