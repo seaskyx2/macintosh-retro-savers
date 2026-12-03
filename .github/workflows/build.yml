@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build-savers:
@@ -15,11 +15,18 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Build all 4 Universal .saver bundles
         run: |
           chmod +x build.sh
           ./build.sh
+          COUNT="$(find build -maxdepth 1 -name '*.saver' -type d | wc -l | tr -d ' ')"
+          if [[ "$COUNT" -ne 4 ]]; then
+            echo "Expected 4 .saver bundles, found $COUNT" >&2
+            exit 1
+          fi
 
       - name: Package .saver bundles
         run: |
@@ -36,23 +43,24 @@ jobs:
           name: macintosh-retro-savers-universal
           path: dist/*.zip
 
-      - name: Publish GitHub Release on tag
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: dist/*.zip
-
   build-atelier-savers:
     runs-on: macos-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Build all 6 Atelier Universal .saver bundles
         working-directory: atelier-macos-savers
         run: |
           chmod +x build.sh
           ./build.sh
+          COUNT="$(find build -maxdepth 1 -name '*.saver' -type d | wc -l | tr -d ' ')"
+          if [[ "$COUNT" -ne 6 ]]; then
+            echo "Expected 6 Atelier .saver bundles, found $COUNT" >&2
+            exit 1
+          fi
 
       - name: Package Atelier .saver bundles
         working-directory: atelier-macos-savers
@@ -70,8 +78,59 @@ jobs:
           name: atelier-macos-savers-universal
           path: atelier-macos-savers/dist/*.zip
 
-      - name: Publish Atelier GitHub Release on tag
-        if: startsWith(github.ref, 'refs/tags/v')
-        uses: softprops/action-gh-release@v2
+  publish-release:
+    needs: [build-savers, build-atelier-savers]
+    if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Retro Savers artifacts
+        uses: actions/download-artifact@v4
         with:
-          files: atelier-macos-savers/dist/*.zip
+          name: macintosh-retro-savers-universal
+          path: release-assets
+
+      - name: Download Atelier Savers artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: atelier-macos-savers-universal
+          path: release-assets
+
+      - name: Verify assets and generate SHA256 checksums
+        working-directory: release-assets
+        run: |
+          EXPECTED_ZIPS=(
+            "MacintoshRetroSavers-All-macOS-Universal.zip"
+            "AtelierSavers-All-6-macOS-Universal.zip"
+          )
+          for z in "${EXPECTED_ZIPS[@]}"; do
+            if [[ ! -f "$z" ]]; then
+              echo "Missing expected asset: $z" >&2
+              exit 1
+            fi
+          done
+          ZIP_COUNT="$(find . -maxdepth 1 -name '*.zip' -type f | wc -l | tr -d ' ')"
+          if [[ "$ZIP_COUNT" -ne 12 ]]; then
+            echo "Expected 12 zip archives, found $ZIP_COUNT" >&2
+            exit 1
+          fi
+          sha256sum *.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          PRERELEASE_FLAG=()
+          if [[ "$TAG_NAME" == *-* ]]; then
+            PRERELEASE_FLAG+=(--prerelease)
+          fi
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            gh release upload "$TAG_NAME" --clobber release-assets/*
+          else
+            gh release create "$TAG_NAME" --draft --generate-notes "${PRERELEASE_FLAG[@]}" release-assets/*
+            gh release edit "$TAG_NAME" --draft=false
+          fi

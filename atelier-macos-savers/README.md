@@ -27,7 +27,7 @@
 2. 打开仓库 **Actions** 页面 → 点开最新一次 `Build Atelier macOS Screensavers` → 下载底部的 `atelier-macos-savers-universal`。
 3. 解压后将 `.saver` 拖入 `~/Library/Screen Savers/`，并执行一次去隔离命令（因采用 ad-hoc 本地签名）：
    ```bash
-   xattr -dr com.apple.quarantine ~/Library/Screen\ Savers/*.saver
+   xattr -dr com.apple.quarantine ~/Library/Screen\ Savers/{ChronoFlip,LuminTypo,BraunHorology,PoeticMatrix,MacintoshAtelier,SilkAurora}.saver 2>/dev/null || true
    killall legacyScreenSaver 2>/dev/null || true
    ```
 

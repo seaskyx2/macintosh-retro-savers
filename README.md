@@ -15,17 +15,33 @@
 
 ## 安装方式
 
-### 方式一：通过 GitHub Actions 直接下载编好的 `.saver`（无需本地编译）
-1. 打开本仓库的 **Actions** 页面，点开最新一次成功的 `Build macOS Screensavers` 构建记录。
-2. 在底部 **Artifacts** 下载 `macintosh-retro-savers-universal`。
-3. 解压后将 `.saver` 文件复制到 `~/Library/Screen Savers/`，并在终端移除下载隔离标记（因为是 ad-hoc 签名）：
+### 方式一：一条命令免编译一键安装（推荐）
+无需安装 Xcode，直接从 GitHub Releases 下载预编译好的 Universal Binary `.saver`、自动校验 SHA256 并完成安装与去隔离标记：
+
+- **安装全部 10 款屏保（Retro 4 款 + Atelier 6 款）**：
+  ```bash
+  curl -fsSL --proto '=https' --tlsv1.2 https://raw.githubusercontent.com/seaskyx2/macintosh-retro-savers/main/quick-install.sh | bash
+  ```
+- **仅安装 Retro 4 款** 或 **仅安装 Atelier 6 款**：
+  ```bash
+  curl -fsSL --proto '=https' --tlsv1.2 https://raw.githubusercontent.com/seaskyx2/macintosh-retro-savers/main/quick-install.sh | bash -s -- retro
+  curl -fsSL --proto '=https' --tlsv1.2 https://raw.githubusercontent.com/seaskyx2/macintosh-retro-savers/main/quick-install.sh | bash -s -- atelier
+  ```
+- 如需锁定特定版本（或先下载脚本审阅后再运行），可指定 `VERSION=v1.0.0`。
+
+安装完成后打开 **系统设置 → 屏幕保护程序 → 其他** 即可选择启用。
+
+### 方式二：通过 GitHub Releases / Actions 手动下载编好的 `.saver`
+1. 打开本仓库的 **Releases** 页面（或 **Actions** 页面最新一次成功的构建记录）。
+2. 下载对应压缩包（如 `MacintoshRetroSavers-All-macOS-Universal.zip` 或 `AtelierSavers-All-6-macOS-Universal.zip`）。
+3. 解压后将 `.saver` 文件复制到 `~/Library/Screen Savers/`，并在终端移除本套件的下载隔离标记（因为是 ad-hoc 签名）：
    ```bash
-   xattr -dr com.apple.quarantine ~/Library/Screen\ Savers/*.saver
+   xattr -dr com.apple.quarantine ~/Library/Screen\ Savers/{MacintoshIcons,ClassicDesktop1984,HelloPixelScript,MacintoshCRTClock}.saver 2>/dev/null || true
    killall legacyScreenSaver 2>/dev/null || true
    ```
 4. 打开 **系统设置 → 屏幕保护程序 → 其他** 即可选择启用。
 
-### 方式二：在 Mac 上一键本地编译并安装（无需打开 Xcode）
+### 方式三：在 Mac 上一键本地编译并安装（无需打开 Xcode）
 只需安装过 Xcode Command Line Tools（`xcode-select --install`）：
 ```bash
 ./install.sh
