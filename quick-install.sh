@@ -12,7 +12,7 @@ usage() {
   atelier  仅安装 Atelier macOS Savers（8 款）
 
 环境变量:
-  VERSION  指定要安装的 Release 版本（默认为 latest，也可设为如 v2.0.0）
+  VERSION  指定要安装的 Release 版本（默认为 latest，也可设为如 v2.0.1）
 EOF
 }
 
@@ -239,6 +239,17 @@ main() {
     mv "${STAGE_DIR}/${name}" "${DEST}/${name}"
     installed_count=$((installed_count + 1))
   done
+
+  # When installing v2.0+ Atelier suite, cleanly retire deprecated v1.0 bundles
+  if [[ "$suite" != "retro" && "$atelier_zip" == "AtelierSavers-All-macOS-Universal.zip" ]]; then
+    local legacy
+    for legacy in "ChronoFlip.saver" "LuminTypo.saver" "MacintoshAtelier.saver" "SilkAurora.saver"; do
+      if [[ -e "${DEST}/${legacy}" ]]; then
+        SWAPPED_NAMES+=("$legacy")
+        mv "${DEST}/${legacy}" "${BACKUP_DIR}/${legacy}"
+      fi
+    done
+  fi
 
   INSTALL_COMMITTED=1
   rm -rf "$STAGE_DIR" "$BACKUP_DIR"

@@ -60,7 +60,7 @@
   curl -fsSL --proto '=https' --tlsv1.2 https://raw.githubusercontent.com/seaskyx2/macintosh-retro-savers/main/quick-install.sh | bash -s -- retro
   curl -fsSL --proto '=https' --tlsv1.2 https://raw.githubusercontent.com/seaskyx2/macintosh-retro-savers/main/quick-install.sh | bash -s -- atelier
   ```
-- 如需锁定特定发布版本（或先下载脚本审阅后再运行），可指定环境变量 `VERSION=v2.0.0`（从 v1.0.0 升级前可先运行 `./atelier-macos-savers/uninstall.sh` 清理已替换的旧版）。
+- 如需锁定特定发布版本（或先下载脚本审阅后再运行），可指定环境变量 `VERSION=v2.0.1`（从旧版升级前可先运行 `./atelier-macos-savers/uninstall.sh` 清理已替换的旧版）。
 
 安装完成后打开 **系统设置 → 屏幕保护程序 → 其他** 即可选择启用。
 
