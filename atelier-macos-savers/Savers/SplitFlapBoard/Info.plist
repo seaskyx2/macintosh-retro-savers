@@ -5,22 +5,22 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>en</string>
     <key>CFBundleExecutable</key>
-    <string>SilkAurora</string>
+    <string>SplitFlapBoard</string>
     <key>CFBundleIdentifier</key>
-    <string>com.atelier.screensaver.silkaurora</string>
+    <string>com.atelier.screensaver.splitflapboard</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>Atelier · SilkAurora</string>
+    <string>Atelier · SplitFlapBoard</string>
     <key>CFBundlePackageType</key>
     <string>BNDL</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.0.0</string>
+    <string>2.0.0</string>
     <key>CFBundleVersion</key>
-    <string>1</string>
+    <string>2</string>
     <key>LSMinimumSystemVersion</key>
     <string>13.0</string>
     <key>NSPrincipalClass</key>
-    <string>SilkAuroraView</string>
+    <string>SplitFlapBoardView</string>
 </dict>
 </plist>

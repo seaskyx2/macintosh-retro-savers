@@ -50,7 +50,9 @@ public enum AtelierDraw {
         radius: CGFloat,
         color: NSColor
     ) {
-        let path = CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil)
+        guard rect.width > 0, rect.height > 0 else { return }
+        let r = max(0, min(radius, min(rect.width, rect.height) * 0.5))
+        let path = CGPath(roundedRect: rect, cornerWidth: r, cornerHeight: r, transform: nil)
         ctx.addPath(path)
         ctx.setFillColor(color.cgColor)
         ctx.fillPath()
@@ -63,7 +65,9 @@ public enum AtelierDraw {
         color: NSColor,
         lineWidth: CGFloat
     ) {
-        let path = CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil)
+        guard rect.width > 0, rect.height > 0 else { return }
+        let r = max(0, min(radius, min(rect.width, rect.height) * 0.5))
+        let path = CGPath(roundedRect: rect, cornerWidth: r, cornerHeight: r, transform: nil)
         ctx.addPath(path)
         ctx.setStrokeColor(color.cgColor)
         ctx.setLineWidth(lineWidth)

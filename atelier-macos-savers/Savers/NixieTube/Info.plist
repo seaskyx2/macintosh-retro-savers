@@ -5,22 +5,22 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>en</string>
     <key>CFBundleExecutable</key>
-    <string>ChronoFlip</string>
+    <string>NixieTube</string>
     <key>CFBundleIdentifier</key>
-    <string>com.atelier.screensaver.chronoflip</string>
+    <string>com.atelier.screensaver.nixietube</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>Atelier · ChronoFlip</string>
+    <string>Atelier · NixieTube</string>
     <key>CFBundlePackageType</key>
     <string>BNDL</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.0.0</string>
+    <string>2.0.0</string>
     <key>CFBundleVersion</key>
-    <string>1</string>
+    <string>2</string>
     <key>LSMinimumSystemVersion</key>
     <string>13.0</string>
     <key>NSPrincipalClass</key>
-    <string>ChronoFlipView</string>
+    <string>NixieTubeView</string>
 </dict>
 </plist>

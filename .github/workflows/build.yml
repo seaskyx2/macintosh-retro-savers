@@ -51,14 +51,14 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Build all 6 Atelier Universal .saver bundles
+      - name: Build all 8 Atelier Universal .saver bundles
         working-directory: atelier-macos-savers
         run: |
           chmod +x build.sh
           ./build.sh
           COUNT="$(find build -maxdepth 1 -name '*.saver' -type d | wc -l | tr -d ' ')"
-          if [[ "$COUNT" -ne 6 ]]; then
-            echo "Expected 6 Atelier .saver bundles, found $COUNT" >&2
+          if [[ "$COUNT" -ne 8 ]]; then
+            echo "Expected 8 Atelier .saver bundles, found $COUNT" >&2
             exit 1
           fi
 
@@ -70,7 +70,7 @@ jobs:
             name="$(basename "$saver" .saver)"
             (cd build && ditto -c -k --sequesterRsrc --keepParent "${name}.saver" "../dist/${name}.saver.zip")
           done
-          (cd build && ditto -c -k --sequesterRsrc . "../dist/AtelierSavers-All-6-macOS-Universal.zip")
+          (cd build && ditto -c -k --sequesterRsrc . "../dist/AtelierSavers-All-macOS-Universal.zip")
 
       - name: Upload Atelier build artifacts
         uses: actions/upload-artifact@v4
@@ -102,7 +102,7 @@ jobs:
         run: |
           EXPECTED_ZIPS=(
             "MacintoshRetroSavers-All-macOS-Universal.zip"
-            "AtelierSavers-All-6-macOS-Universal.zip"
+            "AtelierSavers-All-macOS-Universal.zip"
           )
           for z in "${EXPECTED_ZIPS[@]}"; do
             if [[ ! -f "$z" ]]; then
@@ -111,8 +111,8 @@ jobs:
             fi
           done
           ZIP_COUNT="$(find . -maxdepth 1 -name '*.zip' -type f | wc -l | tr -d ' ')"
-          if [[ "$ZIP_COUNT" -ne 12 ]]; then
-            echo "Expected 12 zip archives, found $ZIP_COUNT" >&2
+          if [[ "$ZIP_COUNT" -ne 14 ]]; then
+            echo "Expected 14 zip archives, found $ZIP_COUNT" >&2
             exit 1
           fi
           sha256sum *.zip > SHA256SUMS.txt
@@ -132,5 +132,5 @@ jobs:
             gh release upload "$TAG_NAME" --clobber release-assets/*
           else
             gh release create "$TAG_NAME" --draft --generate-notes "${PRERELEASE_FLAG[@]}" release-assets/*
-            gh release edit "$TAG_NAME" --draft=false
           fi
+          gh release edit "$TAG_NAME" --draft=false

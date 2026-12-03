@@ -5,15 +5,16 @@ cd "$(dirname "${BASH_SOURCE[0]}")"
 
 if [[ "$(uname -s)" != "Darwin" ]]; then
   echo "错误：本地编译 .saver 需要在 macOS 上运行。"
-  echo "提示：直接把本仓库上传到 GitHub，内置的 GitHub Actions (macos-latest) 会自动为你编好全部 6 款通用二进制 .saver 安装包。"
+  echo "提示：直接把本仓库上传到 GitHub，内置的 GitHub Actions (macos-latest) 会自动为你编好全部 8 款通用二进制 .saver 安装包。"
   exit 1
 fi
 
 SDK="$(xcrun --sdk macosx --show-sdk-path)"
 DEPLOY="13.0"
-SAVERS=("ChronoFlip" "LuminTypo" "BraunHorology" "PoeticMatrix" "MacintoshAtelier" "SilkAurora")
+SAVERS=("BraunHorology" "PoeticMatrix" "VoxelDaylight" "NixieTube" "SplitFlapBoard" "LoFiPixelWindow" "ChineseHorology" "FlyingToasters")
 
 mkdir -p build
+rm -rf build/*.saver
 
 for NAME in "${SAVERS[@]}"; do
   echo "==> Building ${NAME}.saver (Universal: arm64 + x86_64)..."
@@ -53,4 +54,4 @@ for NAME in "${SAVERS[@]}"; do
 done
 
 echo ""
-echo "全部 6 款屏保已编译完成，输出目录：./build/"
+echo "全部 8 款屏保已编译完成，输出目录：./build/"

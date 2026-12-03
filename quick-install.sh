@@ -7,12 +7,12 @@ usage() {
   quick-install.sh [all|retro|atelier]
 
 参数:
-  all      安装全部 10 款屏保（默认：Retro 4 款 + Atelier 6 款）
+  all      安装全部 12 款屏保（默认：Retro 4 款 + Atelier 8 款）
   retro    仅安装 Macintosh Retro Savers（4 款）
-  atelier  仅安装 Atelier macOS Savers（6 款）
+  atelier  仅安装 Atelier macOS Savers（8 款）
 
 环境变量:
-  VERSION  指定要安装的 Release 版本（默认为 latest，也可设为如 v1.0.0）
+  VERSION  指定要安装的 Release 版本（默认为 latest，也可设为如 v2.0.0）
 EOF
 }
 
@@ -126,18 +126,25 @@ main() {
     exit 1
   fi
 
+  local atelier_zip="AtelierSavers-All-macOS-Universal.zip"
+  if ! awk -v target="$atelier_zip" '{ gsub(/\r$/, "", $2); if ($2 == target || $2 == ("*" target)) { found=1; exit } } END { exit !found }' "$TMPDIR_WORK/SHA256SUMS.txt"; then
+    if awk -v target="AtelierSavers-All-6-macOS-Universal.zip" '{ gsub(/\r$/, "", $2); if ($2 == target || $2 == ("*" target)) { found=1; exit } } END { exit !found }' "$TMPDIR_WORK/SHA256SUMS.txt"; then
+      atelier_zip="AtelierSavers-All-6-macOS-Universal.zip"
+    fi
+  fi
+
   local zips=()
   case "$suite" in
     retro)
       zips=("MacintoshRetroSavers-All-macOS-Universal.zip")
       ;;
     atelier)
-      zips=("AtelierSavers-All-6-macOS-Universal.zip")
+      zips=("$atelier_zip")
       ;;
     all)
       zips=(
         "MacintoshRetroSavers-All-macOS-Universal.zip"
-        "AtelierSavers-All-6-macOS-Universal.zip"
+        "$atelier_zip"
       )
       ;;
   esac

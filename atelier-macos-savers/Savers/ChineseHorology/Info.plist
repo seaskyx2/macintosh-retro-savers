@@ -5,22 +5,22 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>en</string>
     <key>CFBundleExecutable</key>
-    <string>MacintoshAtelier</string>
+    <string>ChineseHorology</string>
     <key>CFBundleIdentifier</key>
-    <string>com.atelier.screensaver.macintoshatelier</string>
+    <string>com.atelier.screensaver.chinesehorology</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>Atelier · Macintosh 1984</string>
+    <string>Atelier · ChineseHorology</string>
     <key>CFBundlePackageType</key>
     <string>BNDL</string>
     <key>CFBundleShortVersionString</key>
-    <string>1.0.0</string>
+    <string>2.0.0</string>
     <key>CFBundleVersion</key>
-    <string>1</string>
+    <string>2</string>
     <key>LSMinimumSystemVersion</key>
     <string>13.0</string>
     <key>NSPrincipalClass</key>
-    <string>MacintoshAtelierView</string>
+    <string>ChineseHorologyView</string>
 </dict>
 </plist>
