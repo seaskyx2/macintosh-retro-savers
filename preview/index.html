@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Macintosh Retro Savers — 实时预览</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #111216; color: #eceef2;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+    display: flex; flex-direction: column; min-height: 100vh;
+  }
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 14px 20px; background: #181a20; border-bottom: 1px solid #2a2e38;
+  }
+  .brand { font-weight: 700; font-size: 15px; letter-spacing: 0.3px; }
+  .brand span { color: #7aa2ff; font-weight: 500; font-size: 13px; margin-left: 8px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button, select {
+    background: #232630; color: #eceef2; border: 1px solid #353a47;
+    padding: 7px 12px; border-radius: 8px; font-size: 13px; cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  button:hover, select:hover { background: #2d3140; }
+  button.active { background: #2952cc; border-color: #5b82ff; color: #fff; font-weight: 600; }
+  main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 18px; }
+  .monitor {
+    width: min(1040px, 96vw); aspect-ratio: 16 / 10;
+    border-radius: 16px; overflow: hidden;
+    border: 10px solid #262932; box-shadow: 0 24px 60px rgba(0,0,0,.6);
+    background: #000; position: relative;
+  }
+  canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+  footer {
+    text-align: center; padding: 10px; font-size: 12px; color: #8c93a4;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Macintosh Retro Savers <span>4 款 macOS 原生屏保实时预览</span></div>
+  <div class="controls">
+    <button class="active" data-saver="icons">1. Macintosh Icons</button>
+    <button data-saver="desktop">2. Classic Desktop 1984</button>
+    <button data-saver="hello">3. Hello Pixel Script</button>
+    <button data-saver="clock">4. Macintosh CRT Clock</button>
+    <select id="themeSelect">
+      <option value="spectrum">配色: Spectrum 自动轮播</option>
+      <option value="platinum">Classic Platinum (1984)</option>
+      <option value="cobalt">Sequoia Cobalt</option>
+      <option value="tangerine">Bondi Tangerine</option>
+      <option value="mint">Macintosh Mint</option>
+      <option value="phosphor_green">Phosphor Green CRT</option>
+      <option value="amber_crt">Amber Terminal CRT</option>
+      <option value="midnight">Midnight Dark</option>
+    </select>
+  </div>
+</header>
+<main>
+  <div class="monitor"><canvas id="c" width="960" height="600"></canvas></div>
+</main>
+<footer>此页面为 4 款原生 Swift macOS 屏保（.saver）的交互式视觉预览。源码与 GitHub Actions 自动编译配置见同仓库。</footer>
+
+<script>
+const PALETTES = {
+  platinum: { bg:'#e8e8e3', fg:'#141417', accent:'#3873db', muted:'#9e9e99', crt:false },
+  cobalt: { bg:'#174dd1', fg:'#f5f7ff', accent:'#8fc7ff', muted:'#2e6beb', crt:false },
+  tangerine: { bg:'#ed5c24', fg:'#fff5e6', accent:'#ffc759', muted:'#c74014', crt:false },
+  mint: { bg:'#178f6b', fg:'#edfcf5', accent:'#8cf2c7', muted:'#0d6b4f', crt:false },
+  phosphor_green: { bg:'#08140a', fg:'#47f570', accent:'#a6ffb8', muted:'#1c5c29', crt:true },
+  amber_crt: { bg:'#140d05', fg:'#ffb32e', accent:'#ffdb85', muted:'#6b420f', crt:true },
+  midnight: { bg:'#12141c', fg:'#edeff7', accent:'#6badff', muted:'#3d4252', crt:false }
+};
+const SPECTRUM = ['cobalt','tangerine','mint','platinum','midnight','phosphor_green','amber_crt'];
+
+const SPRITES = [
+  { name:'HAPPY MAC', rows:['..############..','.#............#.','.#.##########.#.','.#.#........#.#.','.#.#..#..#..#.#.','.#.#........#.#.','.#.#..#..#..#.#.','.#.#...##...#.#.','.#.#........#.#.','.#.##########.#.','.#............#.','.#..###...##..#.','.#............#.','..############..','...#........#...','..############..']},
+  { name:'FLOPPY DISK', rows:['.#############..','.#..#######..##.','.#..#....##...#.','.#..#....##...#.','.#..#....##...#.','.#..#######...#.','.#............#.','.#.##########.#.','.#.#........#.#.','.#.#.######.#.#.','.#.#........#.#.','.#.#.######.#.#.','.#.#........#.#.','.#.#........#.#.','.#.##########.#.','.##############.']},
+  { name:'COMMAND', rows:['..####....####..','.#....#..#....#.','.#....#..#....#.','.#....#..#....#.','..#####..#####..','......#..#......','......#..#......','......#..#......','......#..#......','......#..#......','......#..#......','..#####..#####..','.#....#..#....#.','.#....#..#....#.','.#....#..#....#.','..####....####..']},
+  { name:'MISSING DISK', rows:['.#############..','.#..#######..##.','.#..#....##...#.','.#..#######...#.','.#............#.','.#....####....#.','.#...##..##...#.','.#.......##...#.','.#......##....#.','.#.....##.....#.','.#.....##.....#.','.#............#.','.#.....##.....#.','.#.....##.....#.','.#............#.','.##############.']},
+  { name:'SYSTEM ERROR', rows:['...........#.#..','..........#.#...','.........#...#..','........##......','.......####.....','......######....','....##########..','...############.','..#####..######.','..####....#####.','..####....#####.','..#####..######.','...############.','....##########..','.....########...','......######....']},
+  { name:'PIXEL PUP', rows:['................','....###.........','...#####........','..##.#.###......','..########......','...#######..##..','....##########..','....####..####..','....##..#.####..','....##########..','....##......##..','....##......##..','...###.....###..','................','................','................']}
+];
+const CURSOR = ['#...........','##..........','#o#.........','#oo#........','#ooo#.......','#oooo#......','#ooooo#.....','#oooooo#....','#ooooooo#...','#oooooooo#..','#ooooo#####.','#oo#oo#.....','#o#.#oo#....','##..#oo#....','.....#oo#...','......##....'];
+
+const FONT = {
+  '0':[' ### ','#  ##','# # #','##  #','#   #','#   #',' ### '],'1':['  #  ',' ##  ','  #  ','  #  ','  #  ','  #  ',' ### '],
+  '2':[' ### ','#   #','    #','  ## ',' #   ','#    ','#####'],'3':[' ### ','#   #','    #','  ## ','    #','#   #',' ### '],
+  '4':['   # ','  ## ',' # # ','#  # ','#####','   # ','   # '],'5':['#####','#    ','#### ','    #','    #','#   #',' ### '],
+  '6':[' ### ','#    ','#### ','#   #','#   #','#   #',' ### '],'7':['#####','    #','   # ','  #  ',' #   ',' #   ',' #   '],
+  '8':[' ### ','#   #','#   #',' ### ','#   #','#   #',' ### '],'9':[' ### ','#   #','#   #',' ####','    #','   # ',' ##  '],
+  ':':['     ','  #  ','  #  ','     ','  #  ','  #  ','     '],'.':['     ','     ','     ','     ','     ','  #  ','  #  '],
+  '-':['     ','     ','     ','#####','     ','     ','     '],'!':['  #  ','  #  ','  #  ','  #  ','  #  ','     ','  #  '],
+  "'":['  #  ','  #  ',' #   ','     ','     ','     ','     '],' ':['     ','     ','     ','     ','     ','     ','     '],
+  A:[' ### ','#   #','#   #','#####','#   #','#   #','#   #'],B:['#### ','#   #','#   #','#### ','#   #','#   #','#### '],
+  C:[' ### ','#   #','#    ','#    ','#    ','#   #',' ### '],D:['#### ','#   #','#   #','#   #','#   #','#   #','#### '],
+  E:['#####','#    ','#    ','#### ','#    ','#    ','#####'],F:['#####','#    ','#    ','#### ','#    ','#    ','#    '],
+  G:[' ### ','#   #','#    ','# ###','#   #','#   #',' ### '],H:['#   #','#   #','#   #','#####','#   #','#   #','#   #'],
+  I:[' ### ','  #  ','  #  ','  #  ','  #  ','  #  ',' ### '],K:['#   #','#  # ','# #  ','##   ','# #  ','#  # ','#   #'],
+  L:['#    ','#    ','#    ','#    ','#    ','#    ','#####'],M:['#   #','## ##','# # #','#   #','#   #','#   #','#   #'],
+  N:['#   #','##  #','# # #','#  ##','#   #','#   #','#   #'],O:[' ### ','#   #','#   #','#   #','#   #','#   #',' ### '],
+  P:['#### ','#   #','#   #','#### ','#    ','#    ','#    '],R:['#### ','#   #','#   #','#### ','# #  ','#  # ','#   #'],
+  S:[' ### ','#   #','#    ',' ### ','    #','#   #',' ### '],T:['#####','  #  ','  #  ','  #  ','  #  ','  #  ','  #  '],
+  U:['#   #','#   #','#   #','#   #','#   #','#   #',' ### '],V:['#   #','#   #','#   #','#   #','#   #',' # # ','  #  '],
+  W:['#   #','#   #','#   #','#   #','# # #','## ##','#   #'],X:['#   #','#   #',' # # ','  #  ',' # # ','#   #','#   #'],
+  Y:['#   #','#   #',' # # ','  #  ','  #  ','  #  ','  #  '],Z:['#####','    #','   # ','  #  ',' #   ','#    ','#####']
+};
+
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+let mode = 'icons';
+let theme = 'spectrum';
+let t = 0;
+
+document.querySelectorAll('button[data-saver]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('button[data-saver]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    mode = btn.dataset.saver;
+    if (mode === 'desktop' && theme === 'spectrum') { theme = 'platinum'; document.getElementById('themeSelect').value = 'platinum'; }
+    if (mode === 'clock' && theme === 'platinum') { theme = 'phosphor_green'; document.getElementById('themeSelect').value = 'phosphor_green'; }
+  });
+});
+document.getElementById('themeSelect').addEventListener('change', e => theme = e.target.value);
+
+function getPalette(idx) {
+  if (theme === 'spectrum') return PALETTES[SPECTRUM[idx % SPECTRUM.length]];
+  return PALETTES[theme] || PALETTES.cobalt;
+}
+function drawSprite(rows, x, y, px, fg, sec) {
+  for (let r = 0; r < rows.length; r++) {
+    for (let c = 0; c < rows[r].length; c++) {
+      const ch = rows[r][c];
+      if (ch === '#') ctx.fillStyle = fg;
+      else if (ch === 'o' && sec) ctx.fillStyle = sec;
+      else continue;
+      ctx.fillRect(Math.floor(x + c * px), Math.floor(y + r * px), Math.ceil(px), Math.ceil(px));
+    }
+  }
+}
+function drawText(text, x, y, px, color) {
+  ctx.fillStyle = color;
+  let cx = x;
+  for (const ch of text.toUpperCase()) {
+    const g = FONT[ch] || FONT[' '];
+    for (let r = 0; r < 7; r++)
+      for (let c = 0; c < 5; c++)
+        if (g[r][c] === '#') ctx.fillRect(Math.floor(cx + c * px), Math.floor(y + r * px), Math.ceil(px), Math.ceil(px));
+    cx += 6 * px;
+  }
+}
+function textW(text, px) { return Math.max(1, text.length) * 6 * px - px; }
+function drawScanlines(alpha) {
+  ctx.fillStyle = `rgba(0,0,0,${alpha})`;
+  for (let y = 0; y < canvas.height; y += 4) ctx.fillRect(0, y, canvas.width, 2);
+}
+function drawWindow(x, y, w, h, title, p) {
+  ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fillRect(x + 6, y + 6, w, h);
+  ctx.fillStyle = p.bg; ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = p.fg; ctx.lineWidth = 3; ctx.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3);
+  const tb = 30;
+  ctx.fillStyle = p.fg; ctx.fillRect(x, y + tb, w, 3);
+  for (let sy = y + 7; sy < y + tb - 4; sy += 5) ctx.fillRect(x + 10, sy, w - 20, 2);
+  ctx.fillStyle = p.bg; ctx.fillRect(x + 12, y + 5, 20, 20);
+  ctx.strokeRect(x + 14, y + 7, 16, 16);
+  const tw = textW(title, 2);
+  ctx.fillStyle = p.bg; ctx.fillRect(x + w/2 - tw/2 - 10, y + 5, tw + 20, 20);
+  drawText(title, x + w/2 - tw/2, y + 8, 2, p.fg);
+}
+
+function render() {
+  t += 1 / 60;
+  const W = canvas.width, H = canvas.height;
+
+  if (mode === 'icons') {
+    const dur = 5.0;
+    const idx = Math.floor(t / dur) % SPRITES.length;
+    const lt = t % dur;
+    const p = getPalette(idx);
+    const sp = SPRITES[idx];
+    ctx.fillStyle = p.bg; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = p.fg; ctx.globalAlpha = 0.06; ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 24) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+    for (let y = 0; y < H; y += 24) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+    const px = 20;
+    const ease = v => 1 - Math.pow(1 - Math.min(1, Math.max(0, v)), 3);
+    const ent = ease(lt / 0.7);
+    const tx = (W - 16 * px) / 2, ty = (H - 16 * px) / 2 - 18;
+    const sx = tx + (idx % 2 === 0 ? 340 : -340);
+    const cx = sx + (tx - sx) * ent;
+    const cy = ty + Math.sin(t * 2.4) * 6;
+    ctx.globalAlpha = 0.16; drawSprite(sp.rows, cx + px, cy + px, px, p.fg); ctx.globalAlpha = 1;
+    drawSprite(sp.rows, cx, cy, px, p.fg);
+    const tw = textW(sp.name, 4);
+    ctx.globalAlpha = 0.78; drawText(sp.name, (W - tw) / 2, cy + 16 * px + 26, 4, p.fg); ctx.globalAlpha = 1;
+    if (lt > 1.8) {
+      const g = ease((lt - 1.8) / 1.4);
+      drawSprite(CURSOR, 820 + (tx + 210 - 820) * g, 500 + (ty + 200 - 500) * g, 4, p.fg, p.bg);
+    }
+    if (p.crt) drawScanlines(0.22);
+  } else if (mode === 'desktop') {
+    const p = getPalette(Math.floor(t / 12));
+    ctx.fillStyle = p.bg; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = p.muted; ctx.globalAlpha = 0.32;
+    for (let y = 0; y < H; y += 4) for (let x = (y % 8 === 0 ? 0 : 4); x < W; x += 8) ctx.fillRect(x, y, 4, 4);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = p.bg; ctx.fillRect(0, 0, W, 30);
+    ctx.fillStyle = p.fg; ctx.fillRect(0, 28, W, 2);
+    drawText('MAC   FILE   EDIT   VIEW   SPECIAL', 16, 8, 2, p.fg);
+    const now = new Date().toTimeString().slice(0, 8);
+    drawText(now, W - textW(now, 2) - 16, 8, 2, p.fg);
+    const dx = Math.sin(t * 0.5) * 18, dy = Math.cos(t * 0.4) * 10;
+    drawWindow(90 + dx, 80 + dy, 520, 300, 'MACINTOSH HD', p);
+    for (let i = 0; i < 4; i++) drawSprite(SPRITES[i].rows, 130 + dx + i * 115, 175 + dy, 5, p.fg);
+    drawWindow(360 - dx * 0.6, 230 - dy * 0.6, 460, 260, 'WELCOME', p);
+    drawSprite(SPRITES[0].rows, 540 - dx * 0.6, 290 - dy * 0.6, 6, p.fg);
+    const msg = 'WELCOME TO MACINTOSH.';
+    drawText(msg, 590 - dx * 0.6 - textW(msg, 2.5)/2, 420 - dy * 0.6, 2.5, p.fg);
+    drawSprite(CURSOR, W/2 + Math.cos(t * 0.9) * 240, H/2 + Math.sin(t * 0.7) * 130, 3, p.fg, p.bg);
+    if (p.crt) drawScanlines(0.22);
+  } else if (mode === 'hello') {
+    const phrases = [['HELLO.', 'MACINTOSH 1984'], ['THINK DIFFERENT.', "HERE'S TO THE CRAZY ONES."], ['WELCOME TO MAC.', 'INSANELY GREAT.']];
+    const idx = Math.floor(t / 6) % phrases.length;
+    const lt = t % 6;
+    const p = getPalette(idx);
+    const [head, sub] = phrases[idx];
+    ctx.fillStyle = p.bg; ctx.fillRect(0, 0, W, H);
+    const cols = ['#61bb46','#fdb827','#f5821f','#e03a3e','#963d97','#009ddc'];
+    cols.forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(110, H - 72 + i * 7, W - 220, 7); });
+    const vis = Math.max(1, Math.ceil(head.length * Math.min(1, lt / 1.8)));
+    const shown = head.slice(0, vis);
+    const px = Math.min(12, Math.floor((W * 0.78) / (head.length * 6)));
+    const sx = (W - textW(head, px)) / 2, sy = H / 2 - 30;
+    drawSprite(SPRITES[0].rows, W/2 - 32, sy - 95, 4, p.fg);
+    drawText(shown, sx, sy, px, p.fg);
+    if (Math.floor(t * 3) % 2 === 0) { ctx.fillStyle = p.accent; ctx.fillRect(sx + textW(shown, px) + px, sy, px * 3, px * 7); }
+    if (lt > 1.5) {
+      ctx.globalAlpha = 0.75;
+      drawText(sub, (W - textW(sub, 3)) / 2, sy + px * 7 + 30, 3, p.fg);
+      ctx.globalAlpha = 1;
+    }
+    if (p.crt) drawScanlines(0.22);
+  } else {
+    const p = getPalette(Math.floor(t / 12));
+    ctx.fillStyle = p.bg; ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = 0.14;
+    for (let i = 0; i < 4; i++) {
+      drawSprite(SPRITES[i].rows, 100 + i * 220 + Math.sin(t * 0.4 + i) * 35, (i % 2 ? 70 : 430) + Math.cos(t * 0.35 + i) * 24, 4, p.fg);
+    }
+    ctx.globalAlpha = 1;
+    const gx = Math.sin(t * 0.3) * 14, gy = Math.cos(t * 0.25) * 10;
+    drawWindow(130 + gx, 160 + gy, 700, 270, 'ALARM CLOCK', p);
+    const d = new Date();
+    const ts = d.toTimeString().slice(0, 8);
+    const ds = d.toDateString().toUpperCase();
+    drawText(ts, 480 + gx - textW(ts, 12)/2, 240 + gy, 12, p.fg);
+    ctx.globalAlpha = 0.75;
+    drawText(ds, 480 + gx - textW(ds, 3.5)/2, 360 + gy, 3.5, p.fg);
+    ctx.globalAlpha = 1;
+    drawScanlines(p.crt ? 0.26 : 0.06);
+  }
+  requestAnimationFrame(render);
+}
+render();
+</script>
+</body>
+</html>
